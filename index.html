@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Be My Valentine 💜</title>
+<style>
+html, body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #efe3ff;
+  font-family: Arial, sans-serif;
+}
+
+#scene {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+
+h1 {
+  position: absolute;
+  top: 15%;
+  width: 100%;
+  text-align: center;
+  font-size: 32px;
+  color: #4b2a6b;
+}
+
+/* Buttons */
+button {
+  position: absolute;
+  padding: 16px 36px;
+  font-size: 20px;
+  font-weight: bold;
+  cursor: pointer;
+  user-select: none;
+  border: none;
+  border-radius: 999px;
+  color: white;
+  font-family: "Trebuchet MS", "Segoe UI", sans-serif;
+  letter-spacing: 0.5px;
+  box-shadow: 0 8px 18px rgba(0,0,0,0.25);
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+button::before { content: "💜 "; }
+
+button:hover {
+  transform: scale(1.08);
+  box-shadow: 0 12px 24px rgba(0,0,0,0.35);
+}
+
+/* YES Button */
+#yes {
+  left: 60%;
+  top: 60%;
+  transform: translate(-50%, -50%);
+  background: linear-gradient(135deg, #9b5de5, #6a4c93);
+  animation: pulse 1.5s infinite alternate;
+}
+
+/* NO Button */
+#no {
+  left: 40%;
+  top: 60%;
+  transform: translate(-50%, -50%);
+  background: linear-gradient(135deg, #c77dff, #9d4edd);
+}
+
+@keyframes pulse {
+  from { transform: translate(-50%, -50%) scale(1); }
+  to   { transform: translate(-50%, -50%) scale(1.08); }
+}
+
+.explode { animation: boom 0.5s forwards; }
+
+@keyframes boom {
+  0%   { transform: scale(1); opacity: 1; }
+  60%  { transform: scale(4) rotate(360deg); }
+  100% { transform: scale(6); opacity: 0; }
+}
+
+.heart {
+  position: absolute;
+  color: #9b5de5;
+  font-size: 24px;
+  animation: fall linear forwards;
+}
+
+@keyframes fall {
+  to { transform: translateY(110vh); opacity: 0; }
+}
+
+#final {
+  display: none;
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at top, #d0b3ff, #7b2cbf);
+  text-align: center;
+  color: white;
+}
+
+#final h2 {
+  margin-top: 35vh;
+  font-size: 52px;
+  font-family: "Comic Sans MS", "Brush Script MT", cursive;
+  color: white;
+  letter-spacing: 1px;
+  -webkit-text-stroke: 2px black;
+  text-shadow:
+    2px 2px 0 #000,
+   -2px 2px 0 #000,
+    2px -2px 0 #000,
+   -2px -2px 0 #000;
+}
+</style>
+</head>
+<body>
+
+<div id="scene">
+  <h1>Will you be my Valentine? 💌</h1>
+  <button id="no">No</button>
+  <button id="yes">Yes</button>
+</div>
+
+<div id="final">
+  <h2>yayyyyy 💜<br>i love you my princess</h2>
+</div>
+
+<!-- Audio -->
+<audio id="noVoice" preload="auto" src="no.mp3"></audio>
+<audio id="explosionSound" preload="auto" src="explosion.mp3"></audio>
+<audio id="music" preload="auto" src="romantic.mp3" loop></audio>
+
+<script>
+const noBtn = document.getElementById("no");
+const yesBtn = document.getElementById("yes");
+const scene = document.getElementById("scene");
+const final = document.getElementById("final");
+const noVoice = document.getElementById("noVoice");
+const explosionSound = document.getElementById("explosionSound");
+const music = document.getElementById("music");
+
+let x = noBtn.offsetLeft;
+let y = noBtn.offsetTop;
+let vx = 0, vy = 0;
+let speed = 0.4;
+let clicks = 0;
+let mouseX = 0, mouseY = 0;
+let moving = false;
+
+document.addEventListener("mousemove", e => { mouseX = e.clientX; mouseY = e.clientY; });
+
+function loop() {
+  const rect = noBtn.getBoundingClientRect();
+  const cx = rect.left + rect.width/2;
+  const cy = rect.top + rect.height/2;
+  const dx = cx - mouseX;
+  const dy = cy - mouseY;
+  const dist = Math.hypot(dx, dy);
+
+  if (moving && dist < 180 && dist > 0) {
+    vx += (dx/dist) * speed;
+    vy += (dy/dist) * speed;
+  }
+
+  if (moving) {
+    x += vx; y += vy;
+    vx *= 0.92; vy *= 0.92;
+
+    const w = rect.width, h = rect.height;
+    if (x > window.innerWidth) x = -w;
+    if (x < -w) x = window.innerWidth;
+    if (y > window.innerHeight) y = -h;
+    if (y < -h) y = window.innerHeight;
+
+    const yesRect = yesBtn.getBoundingClientRect();
+    const buffer = 120;
+    if (
+      x + w > yesRect.left - buffer &&
+      x < yesRect.right + buffer &&
+      y + h > yesRect.top - buffer &&
+      y < yesRect.bottom + buffer
+    ) {
+      vx += (x < yesRect.left ? -1 : 1) * speed * 2;
+      vy += (y < yesRect.top ? -1 : 1) * speed * 2;
+    }
+
+    noBtn.style.left = x + "px";
+    noBtn.style.top = y + "px";
+  }
+
+  requestAnimationFrame(loop);
+}
+loop();
+
+noBtn.addEventListener("click", () => {
+  clicks++;
+  if (clicks === 1) { moving = true; speed = 0.4; noVoice.currentTime = 0; noVoice.play(); }
+  else if (clicks === 2) { speed = 1.0; noVoice.currentTime = 0; noVoice.play(); }
+  else if (clicks === 3) { explosionSound.currentTime = 0; explosionSound.play(); noBtn.classList.add("explode"); setTimeout(()=>noBtn.remove(),500); }
+});
+
+yesBtn.addEventListener("click", () => {
+  scene.style.display = "none";
+  final.style.display = "block";
+  music.currentTime = 0;
+  music.play();
+
+  setInterval(()=>{ 
+    const h=document.createElement("div"); 
+    h.className="heart"; 
+    h.textContent="💜"; 
+    h.style.left=Math.random()*100+"vw"; 
+    h.style.animationDuration=(2+Math.random()*3)+"s"; 
+    document.body.appendChild(h); 
+    setTimeout(()=>h.remove(),5000); 
+  },200);
+});
+</script>
+</body>
+</html>
